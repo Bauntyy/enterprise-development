@@ -22,13 +22,13 @@ public class SpecializationsController(
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<SpecializationDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<SpecializationDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<SpecializationDto>>> GetAll()
     {
         logger.LogInformation("Запрос на получение списка всех специализаций");
 
         try
         {
-            var specializations = repo.ReadAll();
+            var specializations = await repo.ReadAllAsync();
             return Ok(specializations.Select(s => s.ToDto()).ToList());
         }
         catch (Exception ex)
@@ -47,13 +47,13 @@ public class SpecializationsController(
     [ProducesResponseType(typeof(SpecializationDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<SpecializationDto> GetById(Guid id)
+    public async Task<ActionResult<SpecializationDto>> GetById(Guid id)
     {
         logger.LogInformation("Запрос на получение специализации с ID: {SpecializationId}", id);
 
         try
         {
-            var specialization = repo.Read(id);
+            var specialization = await repo.ReadAsync(id);
             if (specialization is null)
             {
                 logger.LogWarning("Специализация с ID {SpecializationId} не найдена в хранилище", id);
@@ -77,14 +77,14 @@ public class SpecializationsController(
     [HttpPost]
     [ProducesResponseType(typeof(SpecializationDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<SpecializationDto> Create([FromBody] SpecializationCreateUpdateDto dto)
+    public async Task<ActionResult<SpecializationDto>> Create([FromBody] SpecializationCreateUpdateDto dto)
     {
         logger.LogInformation("Создание новой специализации: {SpecializationName}", dto.Name);
 
         try
         {
             var newSpecialization = dto.ToEntity();
-            repo.Create(newSpecialization);
+            await repo.CreateAsync(newSpecialization);
 
             logger.LogInformation("Специализация успешно создана с ID: {SpecializationId}", newSpecialization.Id);
             return CreatedAtAction(nameof(GetById), new { id = newSpecialization.Id }, newSpecialization.ToDto());
@@ -106,13 +106,13 @@ public class SpecializationsController(
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Update(Guid id, [FromBody] SpecializationCreateUpdateDto dto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] SpecializationCreateUpdateDto dto)
     {
         logger.LogInformation("Попытка обновления специализации с ID: {SpecializationId}", id);
 
         try
         {
-            var existing = repo.Read(id);
+            var existing = await repo.ReadAsync(id);
             if (existing is null)
             {
                 logger.LogWarning("Специализация с ID {SpecializationId} не найдена для обновления", id);
@@ -120,7 +120,7 @@ public class SpecializationsController(
             }
 
             dto.UpdateEntity(existing);
-            repo.Update(existing);
+            await repo.UpdateAsync(existing);
 
             logger.LogInformation("Специализация с ID {SpecializationId} успешно обновлена", id);
             return NoContent();
@@ -140,16 +140,16 @@ public class SpecializationsController(
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         logger.LogInformation("Запрос на удаление специализации с ID: {SpecializationId}", id);
 
         try
         {
-            var existing = repo.Read(id);
+            var existing = await repo.ReadAsync(id);
             if (existing is not null)
             {
-                repo.Delete(id);
+                await repo.DeleteAsync(id);
                 logger.LogInformation("Специализация с ID {SpecializationId} успешно удалена", id);
             }
             else

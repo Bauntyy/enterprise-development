@@ -6,14 +6,15 @@
 
 ## Архитектура решения
 
-Решение на базе **.NET 10** разделено на шесть проектов:
+Решение на базе **.NET 10** разделено на семь проектов:
 
 - `FitnesClub.Domain` — доменная модель (`Person`, `Member`, `Trainer`, `Booking`, `Specialization`, `Gender`), интерфейс `IEntity` и обобщенный контракт `IRepository<TEntity, TKey>`;
 - `FitnesClub.Data` — слой доступа к данным (EF Core): контекст `FitnesClubDbContext`, универсальный репозиторий `EfRepository<TEntity>`, начальные данные `DataSeeder` и миграция `InitialCreate`;
 - `FitnesClub.Api` — веб-приложение ASP.NET Core с REST-контроллерами (`Trainers`, `Members`, `Specializations`, `Bookings`, `Analytics`), сервисом валидации `BookingValidationService` и автоприменением миграций при старте (`Database.Migrate()`);
 - `FitnesClub.AppHost` — оркестратор **.NET Aspire 13.6.5**, управляющий Docker-контейнером MS SQL Server (`WithDataVolume`), прокидыванием строки подключения (`WithReference`) и порядком запуска (`WaitFor`);
 - `FitnesClub.ServiceDefaults` — конфигурация OpenTelemetry, логирования и проверок состояния здоровья (`HealthChecks`);
-- `FitnesClub.Tests` — модульные и интеграционные тесты на базе **xUnit v3** и `Aspire.Hosting.Testing`.
+- `FitnesClub.Tests` — модульные тесты на базе **xUnit v3**.
+- `FitnesClub.IntegrationTests` — интеграционные тесты на базе **xUnit v3** и `Aspire.Hosting.Testing`.
 
 ## Реализованный функционал
 
@@ -27,12 +28,13 @@
 
 ## Тестирование
 
-В проекте `FitnesClub.Tests` реализованы два уровня тестирования на **xUnit v3**:
+Тесты на **xUnit v3** разделены на два проекта.
 
-1. **Модульные тесты (`FitnesTests`)** — проверка 5 аналитических LINQ-выборок в памяти на эталонных данных `FitnesFixtures` (6 тестов).
-2. **Интеграционные тесты .NET Aspire (`AspireIntegrationTests`)** — программный запуск `FitnesClub.AppHost` с реальным контейнером MS SQL Server и проверка HTTP-эндпоинтов `AnalyticsController` через `HttpClient` (6 тестов):
+1. **Модульные тесты (`FitnesClub.Tests`)** — проверка 5 аналитических LINQ-выборок в памяти на эталонных данных `FitnesFixtures` (6 тестов).
+2. **Интеграционные тесты .NET Aspire (`FitnesClub.IntegrationTests`)** — программный запуск `FitnesClub.AppHost` с контейнером MS SQL Server и проверка HTTP-эндпоинтов через `HttpClient` (7 тестов):
    - выборка тренеров со стажем не менее 5 лет;
    - проверка доступности зала (свободен / занят);
    - выборка клиентов с просроченным абонементом с сортировкой по ФИО;
    - выборка занятий за выбранный месяц в выбранном зале;
-   - расчет топ-5 наиболее популярных тренеров.
+   - расчет топ-5 наиболее популярных тренеров;
+   - CRUD-операции со специализациями.

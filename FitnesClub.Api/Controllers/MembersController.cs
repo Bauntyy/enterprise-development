@@ -22,13 +22,13 @@ public class MembersController(
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<MemberDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<MemberDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<MemberDto>>> GetAll()
     {
         logger.LogInformation("Запрос на получение списка всех клиентов");
 
         try
         {
-            var members = repo.ReadAll();
+            var members = await repo.ReadAllAsync();
             return Ok(members.Select(m => m.ToDto()).ToList());
         }
         catch (Exception ex)
@@ -47,13 +47,13 @@ public class MembersController(
     [ProducesResponseType(typeof(MemberDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<MemberDto> GetById(Guid id)
+    public async Task<ActionResult<MemberDto>> GetById(Guid id)
     {
         logger.LogInformation("Запрос на получение данных клиента с ID: {MemberId}", id);
 
         try
         {
-            var member = repo.Read(id);
+            var member = await repo.ReadAsync(id);
             if (member is null)
             {
                 logger.LogWarning("Клиент с ID {MemberId} не найден", id);
@@ -77,14 +77,14 @@ public class MembersController(
     [HttpPost]
     [ProducesResponseType(typeof(MemberDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<MemberDto> Create([FromBody] MemberCreateUpdateDto dto)
+    public async Task<ActionResult<MemberDto>> Create([FromBody] MemberCreateUpdateDto dto)
     {
         logger.LogInformation("Создание нового клиента: {LastName} {FirstName}", dto.LastName, dto.FirstName);
 
         try
         {
             var newMember = dto.ToEntity();
-            repo.Create(newMember);
+            await repo.CreateAsync(newMember);
 
             logger.LogInformation("Клиент успешно создан с ID: {MemberId}", newMember.Id);
             return CreatedAtAction(nameof(GetById), new { id = newMember.Id }, newMember.ToDto());
@@ -106,13 +106,13 @@ public class MembersController(
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Update(Guid id, [FromBody] MemberCreateUpdateDto dto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] MemberCreateUpdateDto dto)
     {
         logger.LogInformation("Попытка обновления данных клиента с ID: {MemberId}", id);
 
         try
         {
-            var existingMember = repo.Read(id);
+            var existingMember = await repo.ReadAsync(id);
             if (existingMember is null)
             {
                 logger.LogWarning("Клиент с ID {MemberId} не найден для обновления", id);
@@ -120,7 +120,7 @@ public class MembersController(
             }
 
             dto.UpdateEntity(existingMember);
-            repo.Update(existingMember);
+            await repo.UpdateAsync(existingMember);
 
             logger.LogInformation("Данные клиента с ID {MemberId} успешно обновлены", id);
             return NoContent();
@@ -140,16 +140,16 @@ public class MembersController(
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         logger.LogInformation("Запрос на удаление клиента с ID: {MemberId}", id);
 
         try
         {
-            var existingMember = repo.Read(id);
+            var existingMember = await repo.ReadAsync(id);
             if (existingMember is not null)
             {
-                repo.Delete(id);
+                await repo.DeleteAsync(id);
                 logger.LogInformation("Клиент с ID {MemberId} успешно удален", id);
             }
             else

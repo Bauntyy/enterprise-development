@@ -16,13 +16,13 @@ public class BookingValidationService(
     IRepository<Booking, Guid> bookingRepo) : IBookingValidationService
 {
     /// <inheritdoc />
-    public string? Validate(BookingCreateUpdateDto dto, Guid? currentBookingId = null)
+    public async Task<string?> ValidateAsync(BookingCreateUpdateDto dto, Guid? currentBookingId = null)
     {
-        var trainer = trainerRepo.Read(dto.TrainerId);
+        var trainer = await trainerRepo.ReadAsync(dto.TrainerId);
         if (trainer is null)
             return $"Тренер с ID {dto.TrainerId} не существует.";
 
-        var member = memberRepo.Read(dto.MemberId);
+        var member = await memberRepo.ReadAsync(dto.MemberId);
         if (member is null)
             return $"Клиент с ID {dto.MemberId} не существует.";
 
@@ -34,7 +34,8 @@ public class BookingValidationService(
         var newStart = dto.LessonDateTime;
         var newEnd = dto.LessonDateTime + dto.Duration;
 
-        var trainerBookings = bookingRepo.ReadAll()
+        var bookings = await bookingRepo.ReadAllAsync();
+        var trainerBookings = bookings
             .Where(b => b.TrainerId == dto.TrainerId && b.Id != currentBookingId);
 
         foreach (var b in trainerBookings)

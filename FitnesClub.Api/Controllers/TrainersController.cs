@@ -24,13 +24,13 @@ public class TrainersController(
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<TrainerDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<TrainerDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<TrainerDto>>> GetAll()
     {
         logger.LogInformation("Запрос на получение списка всех тренеров");
 
         try
         {
-            var trainers = repo.ReadAll();
+            var trainers = await repo.ReadAllAsync();
             return Ok(trainers.Select(t => t.ToDto()).ToList());
         }
         catch (Exception ex)
@@ -49,13 +49,13 @@ public class TrainersController(
     [ProducesResponseType(typeof(TrainerDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<TrainerDto> GetById(Guid id)
+    public async Task<ActionResult<TrainerDto>> GetById(Guid id)
     {
         logger.LogInformation("Запрос на получение тренера с ID: {TrainerId}", id);
 
         try
         {
-            var trainer = repo.Read(id);
+            var trainer = await repo.ReadAsync(id);
             if (trainer is null)
             {
                 logger.LogWarning("Тренер с ID {TrainerId} не найден", id);
@@ -79,14 +79,14 @@ public class TrainersController(
     [HttpPost]
     [ProducesResponseType(typeof(TrainerDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<TrainerDto> Create([FromBody] TrainersCreateUpdateDto dto)
+    public async Task<ActionResult<TrainerDto>> Create([FromBody] TrainersCreateUpdateDto dto)
     {
         logger.LogInformation("Создание нового тренера: {LastName} {FirstName}", dto.LastName, dto.FirstName);
 
         try
         {
             var newTrainer = dto.ToEntity();
-            repo.Create(newTrainer);
+            await repo.CreateAsync(newTrainer);
 
             logger.LogInformation("Тренер успешно создан с ID: {TrainerId}", newTrainer.Id);
             return CreatedAtAction(nameof(GetById), new { id = newTrainer.Id }, newTrainer.ToDto());
@@ -108,13 +108,13 @@ public class TrainersController(
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Update(Guid id, [FromBody] TrainersCreateUpdateDto dto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] TrainersCreateUpdateDto dto)
     {
         logger.LogInformation("Попытка обновления тренера с ID: {TrainerId}", id);
 
         try
         {
-            var existingTrainer = repo.Read(id);
+            var existingTrainer = await repo.ReadAsync(id);
             if (existingTrainer is null)
             {
                 logger.LogWarning("Тренер с ID {TrainerId} не найден для обновления", id);
@@ -122,7 +122,7 @@ public class TrainersController(
             }
 
             dto.UpdateEntity(existingTrainer);
-            repo.Update(existingTrainer);
+            await repo.UpdateAsync(existingTrainer);
 
             logger.LogInformation("Данные тренера с ID {TrainerId} успешно обновлены", id);
             return NoContent();
@@ -142,16 +142,16 @@ public class TrainersController(
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         logger.LogInformation("Запрос на удаление тренера с ID: {TrainerId}", id);
 
         try
         {
-            var existingTrainer = repo.Read(id);
+            var existingTrainer = await repo.ReadAsync(id);
             if (existingTrainer is not null)
             {
-                repo.Delete(id);
+                await repo.DeleteAsync(id);
                 logger.LogInformation("Тренер с ID {TrainerId} успешно удален", id);
             }
             else

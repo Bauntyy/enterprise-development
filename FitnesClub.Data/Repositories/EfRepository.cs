@@ -15,7 +15,7 @@ public class EfRepository<TEntity>(FitnesClubDbContext context) : IRepository<TE
     private readonly DbSet<TEntity> _dbSet = context.Set<TEntity>();
 
     /// <inheritdoc />
-    public void Create(TEntity entity)
+    public async Task CreateAsync(TEntity entity)
     {
         if (entity.Id == Guid.Empty)
         {
@@ -23,40 +23,40 @@ public class EfRepository<TEntity>(FitnesClubDbContext context) : IRepository<TE
         }
 
         _dbSet.Add(entity);
-        context.SaveChanges();
+        await context.SaveChangesAsync();
     }
 
     /// <inheritdoc />
-    public TEntity? Read(Guid id)
+    public Task<TEntity?> ReadAsync(Guid id)
     {
-        return _dbSet.AsNoTracking().FirstOrDefault(e => e.Id == id);
+        return _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
     }
 
     /// <inheritdoc />
-    public List<TEntity> ReadAll()
+    public Task<List<TEntity>> ReadAllAsync()
     {
-        return _dbSet.AsNoTracking().ToList();
+        return _dbSet.AsNoTracking().ToListAsync();
     }
 
     /// <inheritdoc />
-    public void Update(TEntity entity)
+    public async Task UpdateAsync(TEntity entity)
     {
-        var existing = _dbSet.FirstOrDefault(e => e.Id == entity.Id);
+        var existing = await _dbSet.FirstOrDefaultAsync(e => e.Id == entity.Id);
         if (existing is not null)
         {
             context.Entry(existing).CurrentValues.SetValues(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
     }
 
     /// <inheritdoc />
-    public void Delete(Guid id)
+    public async Task DeleteAsync(Guid id)
     {
-        var existing = _dbSet.FirstOrDefault(e => e.Id == id);
+        var existing = await _dbSet.FirstOrDefaultAsync(e => e.Id == id);
         if (existing is not null)
         {
             _dbSet.Remove(existing);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
     }
 }

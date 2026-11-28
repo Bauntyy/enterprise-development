@@ -15,6 +15,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<FitnesClubDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("FitnesClubDb")));
 
+builder.EnrichSqlServerDbContext<FitnesClubDbContext>();
+
 builder.Services.AddScoped<IRepository<Trainer, Guid>, EfRepository<Trainer>>();
 builder.Services.AddScoped<IRepository<Member, Guid>, EfRepository<Member>>();
 builder.Services.AddScoped<IRepository<Booking, Guid>, EfRepository<Booking>>();

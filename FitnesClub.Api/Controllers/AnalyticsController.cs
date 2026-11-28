@@ -32,18 +32,19 @@ public class AnalyticsController(
     [HttpGet("experienced-trainers")]
     [ProducesResponseType(typeof(IReadOnlyList<TrainerDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<TrainerDto>> GetExperiencedTrainers([FromQuery] int minExperience = 5)
+    public async Task<ActionResult<IReadOnlyList<TrainerDto>>> GetExperiencedTrainers([FromQuery] int minExperience = 5)
     {
         logger.LogInformation("Запрос аналитики: получение тренеров со стажем от {MinExperience} лет", minExperience);
 
         try
         {
-            var trainers = trainerRepo.ReadAll()
+            var trainers = await trainerRepo.ReadAllAsync();
+            var experiencedTrainers = trainers
                 .Where(trainer => trainer.WorkExperienceYears >= minExperience)
                 .Select(trainer => trainer.ToDto())
                 .ToList();
 
-            return Ok(trainers);
+            return Ok(experiencedTrainers);
         }
         catch (Exception ex)
         {
@@ -62,7 +63,7 @@ public class AnalyticsController(
     [ProducesResponseType(typeof(RoomAvailabilityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<RoomAvailabilityDto> CheckRoomAvailability([FromQuery] string roomName, [FromQuery] DateTime? dateTime)
+    public async Task<ActionResult<RoomAvailabilityDto>> CheckRoomAvailability([FromQuery] string roomName, [FromQuery] DateTime? dateTime)
     {
         if (string.IsNullOrWhiteSpace(roomName))
         {
@@ -75,7 +76,8 @@ public class AnalyticsController(
 
         try
         {
-            var isRoomAvailable = !bookingRepo.ReadAll().Any(booking =>
+            var bookings = await bookingRepo.ReadAllAsync();
+            var isRoomAvailable = !bookings.Any(booking =>
                 booking.RoomName == roomName &&
                 booking.LessonDateTime <= targetDate &&
                 booking.LessonDateTime.Add(booking.Duration) > targetDate);
@@ -97,14 +99,16 @@ public class AnalyticsController(
     [HttpGet("expired-memberships")]
     [ProducesResponseType(typeof(IReadOnlyList<MemberDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<MemberDto>> GetExpiredMemberships([FromQuery] DateTime? asOfDate)
+    public async Task<ActionResult<IReadOnlyList<MemberDto>>> GetExpiredMemberships([FromQuery] DateTime? asOfDate)
     {
         var targetDate = asOfDate ?? DateTime.UtcNow;
         logger.LogInformation("Запрос аналитики: клиенты с истекшим абонементом на момент {TargetDate}", targetDate);
 
         try
         {
-            var expiredMembers = memberRepo.ReadAll()
+            var members = await memberRepo.ReadAllAsync();
+
+            var expiredMembers = members
                 .Where(member => member.MembershipEndDate < targetDate)
                 .OrderBy(member => member.LastName)
                 .ThenBy(member => member.FirstName)
@@ -131,7 +135,7 @@ public class AnalyticsController(
     [ProducesResponseType(typeof(IReadOnlyList<BookingDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<BookingDto>> GetRoomBookings(
+    public async Task<ActionResult<IReadOnlyList<BookingDto>>> GetRoomBookings(
         [FromQuery] string roomName,
         [FromQuery] int? year,
         [FromQuery] int? month)
@@ -155,7 +159,8 @@ public class AnalyticsController(
 
         try
         {
-            var bookings = bookingRepo.ReadAll()
+            var bookings = await bookingRepo.ReadAllAsync();
+            var roomBookings = bookings
                 .Where(booking =>
                     booking.RoomName == roomName &&
                     booking.LessonDateTime.Year == targetYear &&
@@ -163,7 +168,7 @@ public class AnalyticsController(
                 .Select(booking => booking.ToDto())
                 .ToList();
 
-            return Ok(bookings);
+            return Ok(roomBookings);
         }
         catch (Exception ex)
         {
@@ -179,17 +184,19 @@ public class AnalyticsController(
     [HttpGet("top-trainers")]
     [ProducesResponseType(typeof(IReadOnlyList<PopularTrainerDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<PopularTrainerDto>> GetTopFiveTrainers()
+    public async Task<ActionResult<IReadOnlyList<PopularTrainerDto>>> GetTopFiveTrainers()
     {
         logger.LogInformation("Запрос аналитики: получение топ-5 популярных тренеров");
 
         try
         {
-            var bookingCounts = bookingRepo.ReadAll()
+            var bookings = await bookingRepo.ReadAllAsync();
+            var bookingCounts = bookings
                 .GroupBy(b => b.TrainerId)
                 .ToDictionary(g => g.Key, g => g.Count());
 
-            var topTrainers = trainerRepo.ReadAll()
+            var trainers = await trainerRepo.ReadAllAsync();
+            var topTrainers = trainers
                 .Select(trainer => new
                 {
                     Trainer = trainer,

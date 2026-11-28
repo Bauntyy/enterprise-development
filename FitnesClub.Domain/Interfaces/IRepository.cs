@@ -13,30 +13,30 @@ public interface IRepository<TEntity, TKey>
     /// Добавляет новую сущность в хранилище.
     /// </summary>
     /// <param name="entity">Добавляемый экземпляр сущности.</param>
-    public void Create(TEntity entity);
+    public Task CreateAsync(TEntity entity);
 
     /// <summary>
     /// Возвращает список всех сущностей, находящихся в хранилище.
     /// </summary>
     /// <returns>Список всех сохраненных сущностей.</returns>
-    public List<TEntity> ReadAll();
+    public Task<List<TEntity>> ReadAllAsync();
 
     /// <summary>
     /// Выполняет поиск сущности по её уникальному идентификатору.
     /// </summary>
     /// <param name="id">Уникальный идентификатор сущности.</param>
     /// <returns>Найденная сущность либо <see langword="null"/>, если сущность с указанным идентификатором отсутствует.</returns>
-    public TEntity? Read(TKey id);
+    public Task<TEntity?> ReadAsync(TKey id);
 
     /// <summary>
     /// Обновляет состояние существующей сущности в хранилище.
     /// </summary>
     /// <param name="entity">Сущность с обновленными данными.</param>
-    public void Update(TEntity entity);
+    public Task UpdateAsync(TEntity entity);
 
     /// <summary>
     /// Удаляет сущность из хранилища по её уникальному идентификатору.
     /// </summary>
     /// <param name="id">Уникальный идентификатор удаляемой сущности.</param>
-    public void Delete(TKey id);
+    public Task DeleteAsync(TKey id);
 }

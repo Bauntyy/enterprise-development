@@ -13,5 +13,5 @@ public interface IBookingValidationService
     /// <param name="dto">Данные записи.</param>
     /// <param name="currentBookingId">ID текущей записи (при обновлении).</param>
     /// <returns>Текст ошибки валидации или null, если проверка пройдена.</returns>
-    public string? Validate(BookingCreateUpdateDto dto, Guid? currentBookingId = null);
+    public Task<string?> ValidateAsync(BookingCreateUpdateDto dto, Guid? currentBookingId = null);
 }

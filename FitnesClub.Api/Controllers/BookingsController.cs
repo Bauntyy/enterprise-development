@@ -27,13 +27,13 @@ public class BookingsController(
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<BookingDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<IReadOnlyList<BookingDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<BookingDto>>> GetAll()
     {
         logger.LogInformation("Запрос на получение списка всех записей на тренировки");
 
         try
         {
-            var bookings = bookingRepo.ReadAll();
+            var bookings = await bookingRepo.ReadAllAsync();
             return Ok(bookings.Select(b => b.ToDto()).ToList());
         }
         catch (Exception ex)
@@ -52,13 +52,12 @@ public class BookingsController(
     [ProducesResponseType(typeof(BookingDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<BookingDto> GetById(Guid id)
+    public async Task<ActionResult<BookingDto>> GetById(Guid id)
     {
         logger.LogInformation("Запрос на получение записи с ID: {BookingId}", id);
-
         try
         {
-            var booking = bookingRepo.Read(id);
+            var booking = await bookingRepo.ReadAsync(id);
             if (booking is null)
             {
                 logger.LogWarning("Запись с ID {BookingId} не найдена", id);
@@ -70,7 +69,9 @@ public class BookingsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "Ошибка при получении записи с ID: {BookingId}", id);
-            return StatusCode(StatusCodes.Status500InternalServerError, new { message = "Внутренняя ошибка сервера." });
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "Внутренняя ошибка сервера." });
         }
     }
 
@@ -83,13 +84,13 @@ public class BookingsController(
     [ProducesResponseType(typeof(BookingDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public ActionResult<BookingDto> Create([FromBody] BookingCreateUpdateDto dto)
+    public async Task<ActionResult<BookingDto>> Create([FromBody] BookingCreateUpdateDto dto)
     {
         logger.LogInformation("Попытка создания записи: клиент {MemberId}, тренер {TrainerId}", dto.MemberId, dto.TrainerId);
 
         try
         {
-            var validationError = validationService.Validate(dto);
+            var validationError = await validationService.ValidateAsync(dto);
             if (validationError is not null)
             {
                 logger.LogWarning("Ошибка валидации при создании записи: {ValidationError}", validationError);
@@ -97,7 +98,7 @@ public class BookingsController(
             }
 
             var newBooking = dto.ToEntity();
-            bookingRepo.Create(newBooking);
+            await bookingRepo.CreateAsync(newBooking);
 
             logger.LogInformation("Запись успешно создана с ID: {BookingId}", newBooking.Id);
             return CreatedAtAction(nameof(GetById), new { id = newBooking.Id }, newBooking.ToDto());
@@ -120,20 +121,20 @@ public class BookingsController(
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Update(Guid id, [FromBody] BookingCreateUpdateDto dto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] BookingCreateUpdateDto dto)
     {
         logger.LogInformation("Попытка обновления записи с ID: {BookingId}", id);
 
         try
         {
-            var existingBooking = bookingRepo.Read(id);
+            var existingBooking = await bookingRepo.ReadAsync(id);
             if (existingBooking is null)
             {
                 logger.LogWarning("Запись с ID {BookingId} не найдена для обновления", id);
                 return NotFound(new { message = $"Запись с ID {id} не найдена." });
             }
 
-            var validationError = validationService.Validate(dto, currentBookingId: id);
+            var validationError = await validationService.ValidateAsync(dto, currentBookingId: id);
             if (validationError is not null)
             {
                 logger.LogWarning("Ошибка валидации при обновлении записи {BookingId}: {ValidationError}", id, validationError);
@@ -141,7 +142,7 @@ public class BookingsController(
             }
 
             dto.UpdateEntity(existingBooking);
-            bookingRepo.Update(existingBooking);
+            await bookingRepo.UpdateAsync(existingBooking);
 
             logger.LogInformation("Запись с ID {BookingId} успешно обновлена", id);
             return NoContent();
@@ -161,16 +162,16 @@ public class BookingsController(
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         logger.LogInformation("Запрос на удаление записи с ID: {BookingId}", id);
 
         try
         {
-            var existingBooking = bookingRepo.Read(id);
+            var existingBooking = await bookingRepo.ReadAsync(id);
             if (existingBooking is not null)
             {
-                bookingRepo.Delete(id);
+                await bookingRepo.DeleteAsync(id);
                 logger.LogInformation("Запись с ID {BookingId} удалена", id);
             }
             else

@@ -3,6 +3,7 @@
   <Project Path="FitnesClub.AppHost/FitnesClub.AppHost.csproj" />
   <Project Path="FitnesClub.Data/FitnesClub.Data.csproj" Id="0606ca9a-dbd0-42dc-8208-09baa07e7192" />
   <Project Path="FitnesClub.Domain/FitnesClub.Domain.csproj" />
+  <Project Path="FitnesClub.IntegrationTests/FitnesClub.IntegrationTests.csproj" />
   <Project Path="FitnesClub.ServiceDefaults/FitnesClub.ServiceDefaults.csproj" />
   <Project Path="FitnesClub.Tests/FitnesClub.Tests.csproj" />
 </Solution>
