@@ -1,4 +1,5 @@
 using FitnesClub.Api.Services;
+using FitnesClub.Api.GrpcServices;
 using FitnesClub.Data.Context;
 using FitnesClub.Data.Repositories;
 using FitnesClub.Domain.Entities;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.Services.AddControllers();
+builder.Services.AddGrpc();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<FitnesClubDbContext>(options =>
@@ -47,6 +49,7 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcService<SpecializationImportService>();
 app.MapDefaultEndpoints();
 
 app.Run();

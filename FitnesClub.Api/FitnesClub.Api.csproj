@@ -9,6 +9,7 @@
 
   <ItemGroup>
 	  <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="13.6.5" />
+	  <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*">
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -21,6 +22,7 @@
     <ProjectReference Include="..\FitnesClub.Domain\FitnesClub.Domain.csproj" />
     <ProjectReference Include="..\FitnesClub.Data\FitnesClub.Data.csproj" />
     <ProjectReference Include="..\FitnesClub.ServiceDefaults\FitnesClub.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\FitnesClub.Contracts\FitnesClub.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,8 +5,13 @@ var sqlServer = builder.AddSqlServer("sql")
 
 var db = sqlServer.AddDatabase("FitnesClubDb");
 
-builder.AddProject<Projects.FitnesClub_Api>("api")
+var api = builder.AddProject<Projects.FitnesClub_Api>("api")
     .WithReference(db)
-    .WaitFor(db);
+    .WaitFor(db)
+    .WithHttpHealthCheck("/health");
+
+builder.AddProject<Projects.FitnesClub_Generator>("generator")
+    .WithArgs(api.GetEndpoint("https"))
+    .WaitFor(api);
 
 builder.Build().Run();

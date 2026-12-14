@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FitnesClub.Api\FitnesClub.Api.csproj" />
+    <ProjectReference Include="..\FitnesClub.Generator\FitnesClub.Generator.csproj" />
   </ItemGroup>
 
   <ItemGroup>
