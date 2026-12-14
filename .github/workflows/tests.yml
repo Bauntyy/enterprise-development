@@ -35,5 +35,13 @@ jobs:
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
+      - name: Trust ASP.NET Core development certificate
+        run: |
+          aspnet_ci_cert_dir="$RUNNER_TEMP/aspnet-dev-certs"
+          mkdir -p "$aspnet_ci_cert_dir"
+          dotnet dev-certs https --export-path "$aspnet_ci_cert_dir/localhost.crt" --format PEM
+          openssl rehash "$aspnet_ci_cert_dir"
+          echo "SSL_CERT_DIR=$aspnet_ci_cert_dir:${SSL_CERT_DIR:-/etc/ssl/certs}" >> "$GITHUB_ENV"
+
       - name: Run tests
         run: dotnet test --no-build --configuration Release
