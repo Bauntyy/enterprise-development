@@ -5,10 +5,20 @@ using Grpc.Core;
 
 namespace FitnesClub.Api.GrpcServices;
 
+/// <summary>
+/// Принимает поток специализаций по gRPC и сохраняет их в репозитории.
+/// </summary>
+/// <param name="repository">Репозиторий для сохранения специализаций.</param>
 public class SpecializationImportService(IRepository<Specialization, Guid> repository)
 	: SpecializationImport.SpecializationImportBase
 {
-	public override async Task<ImportReply> Import(
+    /// <summary>
+    /// Сохраняет специализации из входящего потока и возвращает количество сохранённых записей.
+    /// </summary>
+    /// <param name="requestStream">Поток специализаций от генератора.</param>
+    /// <param name="context">Контекст gRPC-вызова.</param>
+    /// <returns>Ответ с количеством сохранённых специализаций.</returns>
+    public override async Task<ImportReply> Import(
 		IAsyncStreamReader<SpecializationRequest> requestStream,
 		ServerCallContext context)
 	{

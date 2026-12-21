@@ -1,4 +1,4 @@
-﻿namespace FitnesClub.Api.Contracts.Bookings;
+namespace FitnesClub.Contracts.Bookings;
 
 /// <summary>
 /// Данные для создания или обновления записи на тренировку.

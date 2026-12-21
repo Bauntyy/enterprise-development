@@ -14,10 +14,7 @@ builder.Services.AddControllers();
 builder.Services.AddGrpc();
 builder.Services.AddOpenApi();
 
-builder.Services.AddDbContext<FitnesClubDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("FitnesClubDb")));
-
-builder.EnrichSqlServerDbContext<FitnesClubDbContext>();
+builder.AddSqlServerDbContext<FitnesClubDbContext>("FitnesClubDb");
 
 builder.Services.AddScoped<IRepository<Trainer, Guid>, EfRepository<Trainer>>();
 builder.Services.AddScoped<IRepository<Member, Guid>, EfRepository<Member>>();

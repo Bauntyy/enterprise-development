@@ -1,4 +1,4 @@
-using FitnesClub.Api.Contracts.Bookings;
+using FitnesClub.Contracts.Bookings;
 using FitnesClub.Domain.Entities;
 using FitnesClub.Domain.Interfaces;
 

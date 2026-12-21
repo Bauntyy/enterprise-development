@@ -1,6 +1,7 @@
-﻿using FitnesClub.Domain.Entities;
+using FitnesClub.Contracts.Specializations;
+using FitnesClub.Domain.Entities;
 
-namespace FitnesClub.Api.Contracts.Specializations;
+namespace FitnesClub.Api.Mappings;
 
 /// <summary>
 /// Методы расширения для преобразования между доменной сущностью <see cref="Specialization"/> и DTO специализаций.

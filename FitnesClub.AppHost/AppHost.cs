@@ -11,7 +11,7 @@ var api = builder.AddProject<Projects.FitnesClub_Api>("api")
     .WithHttpHealthCheck("/health");
 
 builder.AddProject<Projects.FitnesClub_Generator>("generator")
-    .WithArgs(api.GetEndpoint("https"))
+    .WithEnvironment("ApiAddress", api.GetEndpoint("https"))
     .WaitFor(api);
 
 builder.Build().Run();

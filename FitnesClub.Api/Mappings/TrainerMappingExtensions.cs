@@ -1,6 +1,7 @@
-﻿using FitnesClub.Domain.Entities;
+using FitnesClub.Contracts.Trainers;
+using FitnesClub.Domain.Entities;
 
-namespace FitnesClub.Api.Contracts.Trainers;
+namespace FitnesClub.Api.Mappings;
 
 /// <summary>
 /// Методы расширения для преобразования между доменной сущностью <see cref="Trainer"/> и DTO тренеров.
@@ -19,7 +20,7 @@ public static class TrainerMappingExtensions
         t.PassportNumber,
         t.PhoneNumber,
         t.Email,
-        t.Gender,
+        (FitnesClub.Contracts.Gender)t.Gender,
         t.BirthDate,
         t.SpecializationId,
         t.WorkExperienceYears
@@ -38,7 +39,7 @@ public static class TrainerMappingExtensions
         PassportNumber = dto.PassportNumber,
         PhoneNumber = dto.PhoneNumber,
         Email = dto.Email,
-        Gender = dto.Gender,
+        Gender = (FitnesClub.Domain.Enums.Gender)dto.Gender,
         BirthDate = dto.BirthDate,
         SpecializationId = dto.SpecializationId,
         WorkExperienceYears = dto.WorkExperienceYears
@@ -56,7 +57,7 @@ public static class TrainerMappingExtensions
         t.PassportNumber = dto.PassportNumber;
         t.PhoneNumber = dto.PhoneNumber;
         t.Email = dto.Email;
-        t.Gender = dto.Gender;
+        t.Gender = (FitnesClub.Domain.Enums.Gender)dto.Gender;
         t.BirthDate = dto.BirthDate;
         t.SpecializationId = dto.SpecializationId;
         t.WorkExperienceYears = dto.WorkExperienceYears;

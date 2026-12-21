@@ -1,6 +1,7 @@
-﻿using FitnesClub.Domain.Entities;
+using FitnesClub.Contracts.Bookings;
+using FitnesClub.Domain.Entities;
 
-namespace FitnesClub.Api.Contracts.Bookings;
+namespace FitnesClub.Api.Mappings;
 
 /// <summary>
 /// Методы расширения для преобразования между доменной сущностью <see cref="Booking"/> и DTO записей на тренировки.

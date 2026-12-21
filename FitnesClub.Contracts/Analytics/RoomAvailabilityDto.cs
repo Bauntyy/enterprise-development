@@ -1,4 +1,4 @@
-namespace FitnesClub.Api.Contracts.Analytics;
+namespace FitnesClub.Contracts.Analytics;
 
 /// <summary>
 /// Результат проверки доступности зала на указанное время.

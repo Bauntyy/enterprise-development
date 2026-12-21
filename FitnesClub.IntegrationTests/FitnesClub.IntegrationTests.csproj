@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -21,7 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\FitnesClub.Api\FitnesClub.Api.csproj" />
+		<ProjectReference Include="..\FitnesClub.Contracts\FitnesClub.Contracts.csproj" />
 		<ProjectReference Include="..\FitnesClub.Domain\FitnesClub.Domain.csproj" />
 		<ProjectReference Include="..\FitnesClub.Data\FitnesClub.Data.csproj" />
 		<ProjectReference Include="..\FitnesClub.AppHost\FitnesClub.AppHost.csproj" />

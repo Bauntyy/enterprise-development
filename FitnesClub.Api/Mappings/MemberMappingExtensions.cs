@@ -1,6 +1,7 @@
-﻿using FitnesClub.Domain.Entities;
+using FitnesClub.Contracts.Members;
+using FitnesClub.Domain.Entities;
 
-namespace FitnesClub.Api.Contracts.Members;
+namespace FitnesClub.Api.Mappings;
 
 /// <summary>
 /// Методы расширения для преобразования между доменной сущностью <see cref="Member"/> и DTO клиентов.
@@ -17,7 +18,7 @@ public static class MemberMappingExtensions
         m.PassportNumber,
         m.FirstName,
         m.LastName,
-        m.Gender,
+        (FitnesClub.Contracts.Gender)m.Gender,
         m.BirthDate,
         m.PhoneNumber,
         m.MembershipStartDate,
@@ -35,7 +36,7 @@ public static class MemberMappingExtensions
         PassportNumber = dto.PassportNumber,
         FirstName = dto.FirstName,
         LastName = dto.LastName,
-        Gender = dto.Gender,
+        Gender = (FitnesClub.Domain.Enums.Gender)dto.Gender,
         BirthDate = dto.BirthDate,
         PhoneNumber = dto.PhoneNumber,
         MembershipStartDate = dto.MembershipStartDate,
@@ -52,7 +53,7 @@ public static class MemberMappingExtensions
         m.PassportNumber = dto.PassportNumber;
         m.FirstName = dto.FirstName;
         m.LastName = dto.LastName;
-        m.Gender = dto.Gender;
+        m.Gender = (FitnesClub.Domain.Enums.Gender)dto.Gender;
         m.BirthDate = dto.BirthDate;
         m.PhoneNumber = dto.PhoneNumber;
         m.MembershipStartDate = dto.MembershipStartDate;

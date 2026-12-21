@@ -1,4 +1,4 @@
-﻿namespace FitnesClub.Api.Contracts.Specializations;
+namespace FitnesClub.Contracts.Specializations;
 
 /// <summary>
 /// Данные для создания или обновления специализации тренера.

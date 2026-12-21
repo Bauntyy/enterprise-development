@@ -1,45 +1,27 @@
-﻿using Bogus;
-using FitnesClub.Contracts.Specializations;
-using Grpc.Net.Client;
+﻿using FitnesClub.Generator;
 
-if (args.Length != 1)
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
+builder.Services.AddSingleton<SpecializationGenerator>();
+
+var app = builder.Build();
+app.MapDefaultEndpoints();
+
+var apiAddress = app.Configuration["ApiAddress"];
+if (string.IsNullOrWhiteSpace(apiAddress))
 {
-    Console.Error.WriteLine("Передай адрес gRPC API первым аргументом.");
+    Console.Error.WriteLine("Не задан адрес API в настройке ApiAddress.");
     return 1;
 }
 
-string[] directions =
-[
-    "Йога",
-    "Пилатес",
-    "Стретчинг",
-    "Силовой тренинг",
-    "Функциональный тренинг"
-];
-
-const int count = 5;
-var batchTag = Guid.NewGuid().ToString("N")[..8];
-var number = 0;
-
-var faker = new Faker<SpecializationRequest>()
-    .RuleFor(request => request.Name,
-        f => $"{f.PickRandom(directions)} ({batchTag}-{++number})");
-
-using var channel = GrpcChannel.ForAddress(args[0]);
-var client = new SpecializationImport.SpecializationImportClient(channel);
-
-using var call = client.Import();
-
-for (var i = 0; i < count; i++)
+await app.StartAsync();
+try
 {
-    var request = faker.Generate();
-    await call.RequestStream.WriteAsync(request);
-    Console.WriteLine($"Отправлено: {request.Name}");
+    var generator = app.Services.GetRequiredService<SpecializationGenerator>();
+    return await generator.SendAsync(apiAddress);
 }
-
-await call.RequestStream.CompleteAsync();
-
-var reply = await call.ResponseAsync;
-Console.WriteLine($"Сервер сохранил {reply.SavedCount} из {count} специализаций.");
-
-return reply.SavedCount == count ? 0 : 1;
+finally
+{
+    await app.StopAsync();
+}

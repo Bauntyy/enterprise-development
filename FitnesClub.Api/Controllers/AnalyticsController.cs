@@ -1,8 +1,9 @@
+using FitnesClub.Api.Mappings;
 using Microsoft.AspNetCore.Mvc;
-using FitnesClub.Api.Contracts.Analytics;
-using FitnesClub.Api.Contracts.Bookings;
-using FitnesClub.Api.Contracts.Members;
-using FitnesClub.Api.Contracts.Trainers;
+using FitnesClub.Contracts.Analytics;
+using FitnesClub.Contracts.Bookings;
+using FitnesClub.Contracts.Members;
+using FitnesClub.Contracts.Trainers;
 using FitnesClub.Domain.Entities;
 using FitnesClub.Domain.Interfaces;
 

@@ -1,6 +1,6 @@
-﻿using FitnesClub.Api.Contracts.Trainers;
+using FitnesClub.Contracts.Trainers;
 
-namespace FitnesClub.Api.Contracts.Analytics;
+namespace FitnesClub.Contracts.Analytics;
 
 /// <summary>
 /// Информация о популярном тренере с количеством проведенных занятий.

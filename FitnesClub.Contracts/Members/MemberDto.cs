@@ -1,10 +1,9 @@
-﻿using FitnesClub.Domain.Enums;
-
-namespace FitnesClub.Api.Contracts.Members;
+namespace FitnesClub.Contracts.Members;
 
 /// <summary>
-/// Данные для создания или обновления информации о клиенте фитнес-клуба.
+/// Информация о зарегистрированном клиенте фитнес-клуба.
 /// </summary>
+/// <param name="Id">Уникальный идентификатор клиента.</param>
 /// <param name="PassportNumber">Серия и номер паспорта клиента.</param>
 /// <param name="FirstName">Имя клиента.</param>
 /// <param name="LastName">Фамилия клиента.</param>
@@ -13,7 +12,8 @@ namespace FitnesClub.Api.Contracts.Members;
 /// <param name="PhoneNumber">Контактный номер телефона.</param>
 /// <param name="MembershipStartDate">Дата и время начала действия абонемента.</param>
 /// <param name="MembershipEndDate">Дата и время окончания действия абонемента.</param>
-public record MemberCreateUpdateDto(
+public record MemberDto(
+    Guid Id,
     string PassportNumber,
     string FirstName,
     string LastName,

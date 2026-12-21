@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using FitnesClub.Api.Contracts.Analytics;
-using FitnesClub.Api.Contracts.Bookings;
-using FitnesClub.Api.Contracts.Members;
-using FitnesClub.Api.Contracts.Trainers;
+using FitnesClub.Contracts.Analytics;
+using FitnesClub.Contracts.Bookings;
+using FitnesClub.Contracts.Members;
+using FitnesClub.Contracts.Trainers;
 using FitnesClub.Data.Data;
 
 namespace FitnesClub.IntegrationTests;
