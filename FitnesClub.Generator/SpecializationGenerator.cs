@@ -25,7 +25,12 @@ public class SpecializationGenerator
             .RuleFor(request => request.Name,
                 f => $"{f.PickRandom(directions)} ({batchTag}-{++number})");
 
-        using var channel = GrpcChannel.ForAddress(apiAddress);
+        var address = new Uri(apiAddress);
+        using var channel = GrpcChannel.ForAddress(address, new GrpcChannelOptions
+        {
+            HttpHandler = new SocketsHttpHandler { UseProxy = !address.IsLoopback },
+            DisposeHttpClient = true
+        });
         var client = new SpecializationImport.SpecializationImportClient(channel);
 
         using var call = client.Import();

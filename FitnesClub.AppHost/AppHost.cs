@@ -1,7 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var sqlServer = builder.AddSqlServer("sql")
-    .WithDataVolume(); 
+var sqlServer = builder.AddSqlServer("sql");
+if (builder.Configuration["Testing:Ephemeral"] != "true")
+{
+    sqlServer.WithDataVolume();
+}
 
 var db = sqlServer.AddDatabase("FitnesClubDb");
 

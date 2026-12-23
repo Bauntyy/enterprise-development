@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FitnesClub.Contracts.Analytics;
 using FitnesClub.Contracts.Bookings;
 using FitnesClub.Contracts.Members;
+using FitnesClub.Contracts.Specializations;
 using FitnesClub.Contracts.Trainers;
 using FitnesClub.Data.Data;
 
@@ -14,6 +15,23 @@ namespace FitnesClub.IntegrationTests;
 public class AspireIntegrationTests(AspireAppFixture fixture) : IClassFixture<AspireAppFixture>
 {
     private static readonly DateTime _testDate = new(2026, 9, 28, 12, 0, 0);
+
+    [Fact]
+    public async Task Generator_ShouldImportFiveSpecializationsViaGrpc()
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMinutes(1));
+        var result = await fixture.App.ResourceNotifications.WaitForResourceAsync(
+            "generator", e => e.Snapshot.ExitCode.HasValue, timeout.Token);
+        Assert.Equal(0, result.Snapshot.ExitCode);
+
+        var all = await fixture.ApiClient.GetFromJsonAsync<List<SpecializationDto>>(
+            "/api/Specializations", timeout.Token);
+        Assert.NotNull(all);
+        var imported = all.ExceptBy(DataSeeder.Specializations.Select(s => s.Id), s => s.Id).ToList();
+        Assert.Equal(5, imported.Count);
+        Assert.All(imported, item => Assert.False(string.IsNullOrWhiteSpace(item.Name)));
+    }
 
     /// <summary>
     /// 1. Вывести информацию о всех тренерах, стаж работы которых не менее 5 лет (через API + БД).
@@ -159,8 +177,8 @@ public class AspireIntegrationTests(AspireAppFixture fixture) : IClassFixture<As
 
         var actual = await response.Content.ReadFromJsonAsync<List<PopularTrainerDto>>(TestContext.Current.CancellationToken);
         Assert.NotNull(actual);
-        Assert.Equal(5, actual.Count);
         Assert.Equal(expectedIds, actual.Select(x => x.Trainer.Id).ToArray());
+        Assert.Equal(new[] { 3, 3, 2, 1, 1 }, actual.Select(x => x.BookingsCount));
     }
 
     /// <summary>
@@ -171,25 +189,28 @@ public class AspireIntegrationTests(AspireAppFixture fixture) : IClassFixture<As
     {
         var ct = TestContext.Current.CancellationToken;
 
-        var createPayload = new { Name = "Тестовая специализация Aspire" };
-        var postResponse = await fixture.ApiClient.PostAsJsonAsync("/api/Specializations", createPayload, ct);
+        var createPayload = new SpecializationCreateUpdateDto("Тестовая специализация Aspire");
+        using var postResponse = await fixture.ApiClient.PostAsJsonAsync("/api/Specializations", createPayload, ct);
         Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
 
-        var created = await postResponse.Content.ReadFromJsonAsync<FitnesClub.Domain.Entities.Specialization>(ct);
+        var created = await postResponse.Content.ReadFromJsonAsync<SpecializationDto>(ct);
         Assert.NotNull(created);
         Assert.NotEqual(Guid.Empty, created.Id);
 
-        var getResponse = await fixture.ApiClient.GetAsync($"/api/Specializations/{created.Id}", ct);
-        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        Assert.Equal(createPayload.Name, created.Name);
+        var url = $"/api/Specializations/{created.Id}";
+        Assert.Equal(created, await fixture.ApiClient.GetFromJsonAsync<SpecializationDto>(url, ct));
 
-        var updatePayload = new { Name = "Обновленная специализация Aspire" };
-        var putResponse = await fixture.ApiClient.PutAsJsonAsync($"/api/Specializations/{created.Id}", updatePayload, ct);
-        Assert.True(putResponse.IsSuccessStatusCode);
+        var updatePayload = new SpecializationCreateUpdateDto("Обновленная специализация Aspire");
+        using var putResponse = await fixture.ApiClient.PutAsJsonAsync(url, updatePayload, ct);
+        Assert.Equal(HttpStatusCode.NoContent, putResponse.StatusCode);
+        Assert.Equal(created with { Name = updatePayload.Name },
+            await fixture.ApiClient.GetFromJsonAsync<SpecializationDto>(url, ct));
 
-        var deleteResponse = await fixture.ApiClient.DeleteAsync($"/api/Specializations/{created.Id}", ct);
-        Assert.True(deleteResponse.IsSuccessStatusCode);
+        using var deleteResponse = await fixture.ApiClient.DeleteAsync(url, ct);
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        var getAfterDelete = await fixture.ApiClient.GetAsync($"/api/Specializations/{created.Id}", ct);
+        using var getAfterDelete = await fixture.ApiClient.GetAsync(url, ct);
         Assert.Equal(HttpStatusCode.NotFound, getAfterDelete.StatusCode);
     }
 }
